@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      th:replace="~{base::layout(~{::section})}">
+<head>
+    <meta charset="UTF-8" />
+    <title>Manage Products</title>
+</head>
+<body>
+    <section>
+        <div class="container-fluid bg-primary p-4 mt-5">
+            <div class="row">
+                <div class="col-md-8 offset-md-2">
+                    <form th:action="${user != null and user.role == 'ROLE_ADMIN' ? '/admin/products' : '/products'}" method="get">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="ch" th:value="${param.ch}" placeholder="Search products...">
+                            <button class="btn btn-light text-dark ms-3 col-md-2">
+                                <i class="fa-solid fa-magnifying-glass"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-1">
+            <div class="row">
+                
+                <div class="col-md-2 p-0">
+                    <div class="card shadow-sm p-0 mb-5 bg-body-tertiary rounded">
+                        <div class="card-body">
+                            <div class="list-group">
+                                <p class="fs-5">Category</p>
+                                
+                                <a th:href="${user != null and user.role == 'ROLE_ADMIN' ? '/admin/products' : '/products'}" 
+                                   th:classappend="${param.category == null} ? 'active' : ''" 
+                                   class="list-group-item list-group-item-action"> All </a>
+                                
+                                <a th:each="c:${categories}" 
+                                   th:href="@{${user != null and user.role == 'ROLE_ADMIN' ? '/admin/products' : '/products'}(category=${c.name})}" 
+                                   th:classappend="${param.category != null and param.category[0] == c.name} ? 'active' : ''" 
+                                   class="list-group-item list-group-item-action">[[${c.name}]]</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-10">
+                    <div class="card">
+                        <div class="card-body">
+                            <p class="fs-3 text-center">Products</p>
+                            <div class="row">
+                                <th:block th:if="${productsSize > 0}">
+                                    <div class="col-md-3 mt-2" th:each="p:${products}">
+                                        <div class="card card-sh">
+                                            <div class="card-body text-center">
+                                                <img alt="" th:src="@{'/img/product_img/'+${p.image}}" width="150px" height="150px">
+                                                <p class="fs-5 text-center">[[${p.title}]]</p>
+                                                
+                                                <div class="row text-center">
+                                                    <p class="fs-6 fw-bold">
+                                                        <span>&#8377; [[${p.discountPrice}]]</span> <br> 
+                                                        <span class="text-decoration-line-through text-secondary">&#8377; [[${p.price}]]</span> 
+                                                        <span class="fs-6 text-success">[[${p.discount}]]% off </span>
+                                                    </p>
+                                                    
+                                                    <th:block th:if="${user != null and user.role == 'ROLE_ADMIN'}">
+                                                        <div class="btn-group w-100">
+                                                            <a th:href="@{'/admin/editProduct/'+${p.id}}" class="btn btn-sm btn-primary">
+                                                                <i class="fa-solid fa-pen-to-square"></i> Edit
+                                                            </a>
+                                                            <a th:href="@{'/admin/deleteProduct/'+${p.id}}" class="btn btn-sm btn-danger">
+                                                                <i class="fa-solid fa-trash"></i> Delete
+                                                            </a>
+                                                        </div>
+                                                    </th:block>
+
+                                                    <th:block th:if="${user != null and user.role == 'ROLE_USER'}">
+                                                        <a th:href="@{'/user/addCart/'+${p.id}}" class="btn btn-sm btn-success col-md-12">
+                                                            <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                                                        </a>
+                                                    </th:block>
+
+                                                    <th:block th:if="${user == null}">
+                                                        <a href="/signin" class="btn btn-sm btn-dark col-md-12">Login to Buy</a>
+                                                    </th:block>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </th:block>
+
+                                <th:block th:unless="${productsSize > 0}">
+                                    <div class="col-12 text-center mt-5">
+                                        <p class="fs-4 text-danger">No products found</p>
+                                        <p class="text-muted">Check database connection or 'is_active' status.</p>
+                                    </div>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col-md-4">Total Products : [[${totalElements}]]</div>
+                        <div class="col-md-6">
+                            <th:block th:if="${productsSize > 0}">
+                                <nav aria-label="Page navigation example">
+                                    <ul class="pagination">
+                                        <li class="page-item" th:classappend="${isFirst} ? 'disabled':''">
+                                            <a class="page-link" th:href="@{${user != null and user.role == 'ROLE_ADMIN' ? '/admin/products' : '/products'}(pageNo=${pageNo-1})}">&laquo;</a>
+                                        </li>
+                                        <li th:each="i:${#numbers.sequence(1,totalPages)}" class="page-item" th:classappend="${pageNo+1==i}?'active':''">
+                                            <a class="page-link" th:href="@{${user != null and user.role == 'ROLE_ADMIN' ? '/admin/products' : '/products'}(pageNo=${i-1})}">[[${i}]]</a>
+                                        </li>
+                                        <li class="page-item" th:classappend="${isLast} ? 'disabled':''">
+                                            <a class="page-link" th:href="@{${user != null and user.role == 'ROLE_ADMIN' ? '/admin/products' : '/products'}(pageNo=${pageNo+1})}">&raquo;</a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
